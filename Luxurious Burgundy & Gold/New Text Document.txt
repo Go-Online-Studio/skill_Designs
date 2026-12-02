@@ -1,0 +1,245 @@
+How to Use This Master Prompt
+Start a fresh chat (or task) in your coding AI with your project workspace open.
+Attach one theme board image (e.g., Indigo Marigold Wedding Invitation Collection.png).
+Copy and paste the Master Prompt below, replacing [THEME_NAME] (e.g., Indigo & Marigold) and [DEFAULT_OPENING] (door, envelope, or ribbon).
+Master Coding Prompt (Copy & Paste for Any Theme)
+Markdown 
+You are a Senior Front-End Architect and Luxury Digital Stationery Developer working on the Invite Box wedding invitation system.
+
+### TASK
+Build a complete, lightweight, mobile-first 9:16 wedding invitation theme for **[THEME_NAME]** based strictly on the **attached visual reference image**, using the existing codebase in the **`envelope-theme/`** folder (`index.html`, `style.css`, `script.js`) as the functional baseline.
+
+Inspect the files inside `envelope-theme/` first so you preserve 100% of the existing architecture, DOM IDs, JavaScript behavior, and mobile responsiveness while transforming the visual design, color system, typography, ornamental SVG frames, and textures to match the attached reference image.
+
+---
+
+### 1. STRICT TECHNICAL & FUNCTIONAL PRESERVATION RULES
+Do NOT break or remove any existing functionality from `envelope-theme/`:
+- **Separate Files:** Output clean, modular `index.html`, `style.css`, and `script.js` (plus any lightweight SVG sprite/pattern defs).
+- **9:16 Container Query Architecture:** Keep `#app { container-type: inline-size; }` and scale all typography, padding, borders, and ornaments in `cqw` units so the layout scales identically across all phones and desktop portrait frames.
+- **Viewport & Safe Areas:** Keep `viewport-fit=cover`, `setActualVh()` (`--actual-vh`), `env(safe-area-inset-*)`, and the `#landscape-warning` lock.
+- **Pluggable Intro Overlay (`#intro-overlay`):** Keep all 3 opening styles (`door`, `envelope`, `ribbon`) functional with `data-opening="[DEFAULT_OPENING]"`, and restyle all three opening palettes using CSS variables to match **[THEME_NAME]**. Keep `body` scroll-locked until `.unlocked` is added post-intro.
+- **All Existing IDs & JS Hooks:** Preserve `#petals-canvas`, `#music-fab`, `#bg-audio`, `#sec-hero`, `#sec-families`, `#sec-date`, `#sec-events`, `#sec-gallery`, `#sec-venue`, `#sec-rsvp`, `#scratch-box`, `#scratch-canvas`, `#events-viewport`, `#events-carousel`, `#events-dots`, `#gallery-viewport`, `#gallery-carousel`, `#gallery-dots`, and `#rsvp-form` (including validation tooltips, accept/decline toggle, and WhatsApp routing).
+- **Hero Screen Rule:** Keep `#sec-hero` free of the wedding date (the date stays revealed inside `#sec-date`'s scratch card).
+- **Footer Credit:** Keep the exact footer link `<a href="https://invitebox.in/" target="_blank" rel="noreferrer">Invite&nbsp;Box</a>`.
+
+---
+
+### 2. VISUAL ARCHITECTURE: ODD / EVEN SYSTEM & CUSTOM FRAMES
+Analyze the attached reference board carefully and implement its exact visual system using lightweight, reusable components:
+
+1. **Odd / Even Section Alternation (2 Reusable Section Frame Systems):**
+- **Odd Sections (`#sec-hero`, `#sec-date`, `#sec-gallery`, `#sec-rsvp` — Sections 1, 3, 5, 7):** Use the **Odd Surface Palette** (e.g., deep royal background with subtle embossed/damask/velvet CSS texture and light/gold text) paired with the **Odd Section Frame (`#frame-odd`)** (top arch + mirrored corner flourishes).
+- **Even Sections (`#sec-families`, `#sec-events`, `#sec-venue` — Sections 2, 4, 6):** Use the **Even Surface Palette** (e.g., warm ivory/parchment/blush surface with dark/maroon/terracotta text) paired with the **Even Section Frame (`#frame-even`)** (distinct corner flourishes + subtle hairline border).
+- Define each corner/arch ornament **ONCE** inside a hidden `<svg style="display:none">` `<symbol>` sprite at the top of `index.html`, and reuse it across sections via `<use href="#...">` + CSS `transform: scaleX(-1)` / `scaleY(-1)` to keep the DOM ultra-lightweight.
+
+2. **Bespoke Hero Section Framing (`#sec-hero`):**
+- `#sec-hero` uses its own dedicated **Hero Top/Corner Frame (`#hero-frame`)** (matching Panel 1 of the reference image, including the hanging garlands / top arch / Ganesha emblem placement).
+- **Custom Couple Portrait Frame (`.hero-photo-frame`):** Do NOT use a plain CSS circle. Recreate the exact scalloped / cusped Mughal / lotus / floral arch portrait frame shown in Panel 1 of the reference image using an SVG frame wrapper + precision `clip-path` (or SVG `<mask>`) plus bottom floral/leaf cluster accents.
+
+3. **Bespoke Cherished Moments Carousel Frame (`#sec-gallery`):**
+- Inside `#sec-gallery`, `.gallery-slide` cards must **NOT** repeat the section corner flourishes.
+- Instead, wrap each slide's image in a **Custom Gallery Photo Frame (`.gallery-photo-frame`)** matching Panel 5 of the reference image (e.g., scalloped gold/marigold arch or pointed Mughal arch with bottom floral/botanical ornament), while keeping the side-peeking infinite carousel and `.is-active` scale transition smooth.
+
+4. **Standardized Inner Cards & Custom Event SVG Icons:**
+- Style `.family-card`, `.event-card`, `.venue-card`, and `.f-card` with the notched/bracketed/hairline ornamental borders seen in the reference image.
+- Update the 5 line-art SVG icons in `#events-carousel` (Mehndi, Haldi, Sangeet, Wedding, Reception) and the map pin/frame in `#sec-venue` to match the theme's stroke weight and ornamental style.
+
+5. **Theme-Synced Canvas Particles & Scratch Foil (`script.js`):**
+- Do NOT hardcode gold/plum colors in `script.js`. Read `--particle-rgb`, `--foil-start`, `--foil-mid`, `--foil-end`, `--foil-text`, and `--confetti-colors` directly from `getComputedStyle(document.documentElement)` so `#petals-canvas` and `#scratch-canvas` match the attached reference board automatically.
+
+---
+
+### 3. REFERENCE CODE PATTERNS (FOLLOW THIS STRUCTURE)
+
+#### A. Lightweight Reusable SVG Sprite & Section Frame Markup (`index.html`)
+```html
+<!-- Hidden Reusable SVG Ornament Sprite (Define ONCE, reuse everywhere) -->
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+<defs>
+<!-- 1. Hero Top Arch & Garlands -->
+<symbol id="orn-hero-top" viewBox="0 0 360 140">
+<!-- Theme-specific vector paths from Panel 1 top arch/garlands -->
+</symbol>
+
+<!-- 2. Odd Section Corner Ornament (Top-Left orientation; mirrored via CSS for TR/BL/BR) -->
+<symbol id="orn-corner-odd" viewBox="0 0 100 100">
+<!-- Theme-specific corner flourish from Panels 3, 5, 7 -->
+</symbol>
+
+<!-- 3. Even Section Corner Ornament (Top-Left orientation; mirrored via CSS for TR/BL/BR) -->
+<symbol id="orn-corner-even" viewBox="0 0 100 100">
+<!-- Theme-specific corner flourish from Panels 2, 4, 6 -->
+</symbol>
+
+<!-- 4. Ornamental Horizontal Divider -->
+<symbol id="orn-divider" viewBox="0 0 240 24">
+<!-- Theme-specific horizontal divider -->
+</symbol>
+
+<!-- 5. Custom Arch Mask / Frame Path for Hero & Gallery Photos -->
+<clipPath id="arch-photo-clip" clipPathUnits="objectBoundingBox">
+<!-- Normalized 0..1 scalloped or Mughal cusped arch path matching reference -->
+<path d="M0.06,1 L0.06,0.38 C0.06,0.22 0.22,0.14 0.34,0.10 C0.42,0.06 0.47,0.02 0.5,0 C0.53,0.02 0.58,0.06 0.66,0.10 C0.78,0.14 0.94,0.22 0.94,0.38 L0.94,1 Z" />
+</clipPath>
+</defs>
+</svg>
+
+<!-- Example Odd Section (#sec-date) -->
+<section class="inv-section sec-odd sec-date-reveal" id="sec-date">
+<div class="sec-frame frame-odd" aria-hidden="true">
+<svg class="corner tl"><use href="#orn-corner-odd"/></svg>
+<svg class="corner tr"><use href="#orn-corner-odd"/></svg>
+<svg class="corner bl"><use href="#orn-corner-odd"/></svg>
+<svg class="corner br"><use href="#orn-corner-odd"/></svg>
+</div>
+<!-- Section content -->
+</section>
+
+<!-- Example Even Section (#sec-families) -->
+<section class="inv-section sec-even sec-families" id="sec-families">
+<div class="sec-frame frame-even" aria-hidden="true">
+<svg class="corner tl"><use href="#orn-corner-even"/></svg>
+<svg class="corner tr"><use href="#orn-corner-even"/></svg>
+<svg class="corner bl"><use href="#orn-corner-even"/></svg>
+<svg class="corner br"><use href="#orn-corner-even"/></svg>
+</div>
+<!-- Section content -->
+</section>
+
+<!-- Example Custom Gallery Slide (No section corners; custom arch photo frame) -->
+<figure class="gallery-slide">
+<div class="gallery-photo-frame">
+<img src="..." alt="Moment 1" loading="lazy" draggable="false">
+<svg class="arch-rim-overlay" viewBox="0 0 300 360" preserveAspectRatio="none" aria-hidden="true">
+<!-- Matching scalloped/Mughal gold rim + bottom floral cluster -->
+</svg>
+</div>
+<figcaption>Forever Begins Here</figcaption>
+</figure>
+
+B. Odd / Even Theme Tokens & Reusable Frame CSS (style.css)
+CSS 
+:root {
+/* Odd Surface Tokens (Sections 1, 3, 5, 7) */
+--odd-bg: #111538;
+--odd-bg-deep: #090c24;
+--odd-text: #fdf6e9;
+--odd-muted: #d6cbb8;
+--odd-accent: #f39c12;
+--odd-accent-lt: #ffd166;
+--odd-card-bg: rgba(255, 255, 255, 0.06);
+--odd-border: rgba(243, 156, 18, 0.45);
+
+/* Even Surface Tokens (Sections 2, 4, 6) */
+--even-bg: #fdf6e9;
+--even-bg-deep: #f4e7d2;
+--even-text: #2b1410;
+--even-muted: #6b4c42;
+--even-accent: #b83b1d;
+--even-card-bg: rgba(255, 255, 255, 0.72);
+--even-border: rgba(184, 59, 29, 0.32);
+
+/* Canvas & Scratch Card Dynamic Tokens (Read by script.js) */
+--particle-rgb: 243, 156, 18;
+--foil-start: #c87d0a;
+--foil-mid: #ffd166;
+--foil-end: #d98a14;
+--foil-text: #1b1005;
+--confetti-colors: #f39c12, #ffd166, #d35400, #fdf6e9, #e67e22;
+}
+
+/* Odd / Even Surface Switching */
+.sec-odd {
+background-color: var(--odd-bg);
+color: var(--odd-text);
+--sec-accent: var(--odd-accent);
+--sec-accent-lt: var(--odd-accent-lt);
+--sec-muted: var(--odd-muted);
+--sec-card-bg: var(--odd-card-bg);
+--sec-border: var(--odd-border);
+}
+
+.sec-even {
+background-color: var(--even-bg);
+color: var(--even-text);
+--sec-accent: var(--even-accent);
+--sec-accent-lt: var(--even-accent);
+--sec-muted: var(--even-muted);
+--sec-card-bg: var(--even-card-bg);
+--sec-border: var(--even-border);
+}
+
+/* Reusable Mirrored Corner Frame Layer */
+.sec-frame {
+position: absolute;
+inset: 2.5cqw;
+border: 1px solid var(--sec-border);
+pointer-events: none;
+z-index: 1;
+}
+
+.sec-frame .corner {
+position: absolute;
+width: 18cqw;
+height: 18cqw;
+color: var(--sec-accent);
+}
+
+.sec-frame .corner.tl { top: -1px; left: -1px; }
+.sec-frame .corner.tr { top: -1px; right: -1px; transform: scaleX(-1); }
+.sec-frame .corner.bl { bottom: -1px; left: -1px; transform: scaleY(-1); }
+.sec-frame .corner.br { bottom: -1px; right: -1px; transform: scale(-1, -1); }
+
+/* Custom Arch Photo Frame (Hero & Gallery) */
+.hero-photo-frame,
+.gallery-photo-frame {
+position: relative;
+width: 58cqw;
+height: 68cqw;
+margin-inline: auto;
+}
+
+.hero-photo-frame img,
+.gallery-photo-frame img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+clip-path: url(#arch-photo-clip);
+display: block;
+}
+
+.arch-rim-overlay {
+position: absolute;
+inset: -2%;
+width: 104%;
+height: 104%;
+pointer-events: none;
+z-index: 2;
+}
+
+C. CSS-Variable-Synced Canvas & Scratch Card (script.js)
+JavaScript 
+function getThemeToken(name, fallback) {
+const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+return val || fallback;
+}
+// Use getThemeToken('--particle-rgb', '212, 175, 55') in initPetalsCanvas()
+// Use getThemeToken('--foil-start', '#9a7e28'), '--foil-mid', '--foil-end', '--foil-text', '--confetti-colors' in initScratchCard()
+
+OUTPUT REQUIREMENT
+Provide the complete, production-ready code for index.html, style.css, and script.js tailored to [THEME_NAME] and the attached reference board, ensuring every section (#sec-hero through #sec-rsvp), every odd/even frame transition, the custom hero & gallery frames, and all three opening styles (door, envelope, ribbon) render with crisp precision on mobile viewports.
+
+---
+
+### Quick Visual Mapping for Your 6 Generated Theme Boards
+When you run the prompt above for each image, you can double-check that the AI matches these exact Odd/Even & Frame pairings from your generated boards:
+
+| Theme Board File | Odd Sections (`1, 3, 5, 7`) | Even Sections (`2, 4, 6`) | Hero & Gallery Custom Photo Frame |
+| :--- | :--- | :--- | :--- |
+| **1. Indigo Marigold** | Deep Indigo (`#111538`) + hanging marigold corners | Warm Cream (`#fdf6e9`) + marigold corners | Scalloped saffron-gold lotus arch + marigold base cluster |
+| **2. Blush Floral** | Soft Blush Peach (`#fff5f0`) + rosewater floral corners | Warm Ivory-Blush (`#f9e8e2`) + sage-rose corners | Scalloped rose-gold arch + twin pink rose clusters |
+| **3. Emerald Lotus** | Forest Emerald (`#061a14`) + gold lotus-line corners | Pearl Ivory (`#f9f6ef`) + gold olive-leaf corners | Pointed Mughal cusped gold arch + golden lotus base |
+| **4. Crimson Silk** | Sindoor Crimson (`#5c0a14`) + zari filigree corners | Warm Parchment (`#fff8ee`) + terracotta floral corners | Pointed Mughal cusped gold arch + notched caption plaque |
+| **5. Terracotta Marigold** | Cotton Alabaster (`#fdfaf6`) + marigold sprig corners | Deep Terracotta (`#7a2e2e`) + marigold sprig corners | Scalloped terracotta arch + side marigold/olive sprigs |
+| **6. Burgundy & Gold** | Plum-Black (`#14060d`) + Art-Deco geometric corners | Champagne Ivory (`#f7f2e8`) + gold leaf corners | Scalloped champagne-gold arch + golden leaf base |
